@@ -134,10 +134,11 @@ if [ "$SIGN" = 1 ]; then
     done
 fi
 
-# The newest RPM goes to dist/ too, in place of the older ones: it is the
-# only package kept in dist/ (tools/release.py makes the rest of a release in
-# build/release/, and deletes it once published). It stays in build/rpm/ as
-# well, where the release tools look for it.
+# The newest RPM goes to dist/ too, in place of the older ones. dist/ keeps
+# only it and the source tarball, the newest of each (tools/release.py copies
+# the tarball, and makes the rest of a release in build/release/, deleting it
+# once published). It stays in build/rpm/ as well, where the release tools
+# look for it.
 mkdir -p "$DIR/dist"
 find "$DIR/dist" -maxdepth 1 -name 'krunner-py-words-*.rpm' ! -name '*.src.rpm' -delete
 for rpm in "${RPMS[@]}"; do
