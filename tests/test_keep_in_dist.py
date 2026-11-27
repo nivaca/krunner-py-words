@@ -1,5 +1,5 @@
-"""Pruebas de tools/release.py --keep-in-dist: dist/ guarda el .tar.gz del
-código más reciente, en lugar de los viejos, junto al RPM."""
+"""Pruebas de tools/release.py --keep-in-dist: dist/ guarda el ZIP y el
+.tar.gz del código más recientes, en lugar de los viejos, junto al RPM."""
 
 import importlib.util
 import os
@@ -20,7 +20,7 @@ def load_release():
 class KeepInDistTests(unittest.TestCase):
 
     def test_newest_tarball_replaces_older(self):
-        """dist/ keeps the newest source tarball; the RPM there stays."""
+        """dist/ keeps the newest ZIP and source tarball; the RPM there stays."""
         release = load_release()
         with tempfile.TemporaryDirectory() as tmp:
             for made, _ in release.kept():
@@ -30,16 +30,25 @@ class KeepInDistTests(unittest.TestCase):
             dist = os.path.join(tmp, "dist")
             os.mkdir(dist)
             for name in ("krunner-py-words-0.0.1-source.tar.gz",
+                         "krunner-py-words-0.0.1.zip",
                          "krunner-py-words-0.0.1-1.fc45.noarch.rpm"):
                 with open(os.path.join(dist, name), "w") as f:
                     f.write("old")
             self.assertEqual(release.keep_in_dist(tmp), 0)
             self.assertEqual(sorted(os.listdir(dist)), sorted([
                 "krunner-py-words-0.0.1-1.fc45.noarch.rpm",
-                f"krunner-py-words-{release.VERSION}-source.tar.gz"]))
+                f"krunner-py-words-{release.VERSION}-source.tar.gz",
+                f"krunner-py-words-{release.VERSION}.zip"]))
+
+    def test_zip_is_published(self):
+        """The ZIP of the source is made in build/release/ and published."""
+        release = load_release()
+        self.assertEqual(release.zip_file(), os.path.join(
+            "build", "release", f"krunner-py-words-{release.VERSION}.zip"))
+        self.assertIn(release.zip_file(), [made for made, _ in release.kept()])
 
     def test_missing_tarball(self):
-        """Without the tarball it fails, and dist/ is left as it was."""
+        """Without the ZIP or the tarball it fails."""
         release = load_release()
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(release.keep_in_dist(tmp), 1)

@@ -4,9 +4,10 @@
 # This file is part of krunner-py-words. See the LICENCE.txt file for details.
 """Publica una versión de krunner-py-words en GitHub (con gh) y en
 Codeberg (con tea): la etiqueta vVERSIÓN (el Version del spec,
-packaging/krunner-py-words.spec), firmada, con el RPM firmado adjunto,
-con su firma separada (ARCHIVO.asc), SHA256SUMS y su firma, y la clave
-pública que las comprueba todas; y la compila en Copr.
+packaging/krunner-py-words.spec), firmada, con el RPM firmado y el ZIP del
+código (krunner-py-words-VERSIÓN.zip) adjuntos, cada uno con su firma
+separada (ARCHIVO.asc), SHA256SUMS y su firma, y la clave pública que las
+comprueba todas; y la compila en Copr.
 
 Todo se firma con la clave del proyecto (SIGNING_KEY de
 packaging/build-rpm.sh), y cada firma se comprueba con la clave pública
@@ -25,7 +26,8 @@ En orden, cada paso solo si hace falta:
    (tools/test.py; salvo con --no-tests);
 3. hace el RPM firmado en build/rpm/ (packaging/build-rpm.sh --sign, que
    comprueba su firma; gpg pide la frase de contraseña), salvo con
-   --no-build (entonces se usa el que haya en build/rpm/); luego lo firma
+   --no-build (entonces se usa el que haya en build/rpm/), y el ZIP del
+   código de HEAD (git archive, en build/release/, siempre); luego los firma
    (tools/sign_release.py: ARCHIVO.asc, build/release/SHA256SUMS y su .asc)
    y comprueba cada firma solo con la clave pública que se publica
    (packaging/RPM-GPG-KEY-krunner-py-words);
@@ -46,12 +48,12 @@ En orden, cada paso solo si hace falta:
    packaging/COPR.org).
 
 Terminada la publicación, en dist/ quedan solo el RPM (que
-packaging/build-rpm.sh copia allí y deja también en build/rpm/) y el
-código fuente del depósito (NOMBRE-VERSIÓN-source.tar.gz, de
-build/zenodo/), cada uno en lugar de los de versiones anteriores; al final
-se borran build/release/ (donde se hacen SHA256SUMS y su firma) y
-build/zenodo/, porque las forjas y Zenodo ya tienen lo demás.  Este
-proyecto no hace ningún .zip.
+packaging/build-rpm.sh copia allí y deja también en build/rpm/), el ZIP
+del código (de build/release/) y el código fuente del depósito
+(NOMBRE-VERSIÓN-source.tar.gz, de build/zenodo/), cada uno en lugar de los
+de versiones anteriores; al final se borran build/release/ (donde se hacen
+el ZIP, SHA256SUMS y su firma) y build/zenodo/, porque las forjas y Zenodo
+ya tienen lo demás.
 
 Antes de hacer nada, muestra las órdenes que va a correr y pregunta; con
 --yes no pregunta, y con --dry-run solo las muestra.  Las notas de una
@@ -97,15 +99,23 @@ SPEC = os.path.join("packaging", f"{NAME}.spec")
 #  La clave pública que va con cada versión, y que comprueba todas sus firmas
 PUBLIC_KEY = os.path.join("packaging", f"RPM-GPG-KEY-{NAME}")
 #  Lo que se publica, además del RPM, se hace en build/release/, no en dist/:
-#  en local, dist/ guarda solo el RPM y el .tar.gz del código, lo último de
-#  cada clase
+#  en local, dist/ guarda solo el RPM, el ZIP y el .tar.gz del código, lo
+#  último de cada clase
 OUT = os.path.join("build", "release")
 SUMS = os.path.join(OUT, "SHA256SUMS")
+
+
+def zip_file() -> str:
+    """The ZIP of the source that is published: build/release/NAME-VERSION.zip."""
+    return os.path.join(OUT, f"{NAME}-{VERSION}.zip")
+
+
 #  What dist/ keeps besides the RPM, the newest of each kind: (file, pattern
 #  of the older ones). VERSION is set below, so this is a function.
 def kept() -> tuple[tuple[str, str], ...]:
-    return ((os.path.join("build", "zenodo", f"{NAME}-{VERSION}-source.tar.gz"),
-             f"{NAME}-*-source.tar.gz"),)
+    return ((zip_file(), f"{NAME}-*.zip"),
+            (os.path.join("build", "zenodo", f"{NAME}-{VERSION}-source.tar.gz"),
+             f"{NAME}-*-source.tar.gz"))
 COPR_PROJECT = NAME             # (of the copr-cli user, nivaca)
 
 
@@ -251,8 +261,13 @@ class Release:
                       os.path.join("tools", "test.py"))
 
     def build(self):
+        # El ZIP sale siempre de HEAD (git archive), también con --no-build.
+        self.plan("Make the ZIP of the source", "git", "archive", "--format=zip",
+                  f"--prefix={NAME}-{VERSION}/", "--output", zip_file(), "HEAD")
         if self.args.no_build:
             for f in self.files:
+                if f == zip_file():
+                    continue
                 if not os.path.isfile(os.path.join(ROOT, f)):
                     sys.exit(f"release.py: there is no {f} (leave out --no-build "
                              "to make it)")
@@ -397,7 +412,7 @@ class Release:
     def __call__(self):
         args = self.args
         self.forges = [args.only] if args.only else ["github", "codeberg"]
-        self.files = [rpm(), PUBLIC_KEY]
+        self.files = [rpm(), zip_file(), PUBLIC_KEY]
         self.check()
         repos = self.repos()
         self.tests()
@@ -414,10 +429,10 @@ class Release:
         self.run_plan()
 
     def clean_up(self):
-        """Once all is published: dist/ keeps the RPM (copied by build-rpm.sh)
-        and the source tarball, the newest of each; the rest of build/ is
-        deleted, as it is on the forges and on Zenodo."""
-        self.plan("Keep the source tarball in dist/, in place of older ones",
+        """Once all is published: dist/ keeps the RPM (copied by build-rpm.sh),
+        the ZIP and the source tarball, the newest of each; the rest of build/
+        is deleted, as it is on the forges and on Zenodo."""
+        self.plan("Keep the ZIP and the source tarball in dist/, in place of older ones",
                   sys.executable, os.path.join("tools", "release.py"), "--keep-in-dist")
         self.plan("Delete what was published from build/ (only the RPM stays there)",
                   "rm", "-rf", OUT, os.path.join("build", "zenodo"))
@@ -426,8 +441,9 @@ class Release:
 def main(argv=None):
     parser = argparse.ArgumentParser(
         prog="tools/release.py",
-        description=f"Publish {TAG} on GitHub and Codeberg, with the signed RPM "
-                    "and the signatures of the files, and build it on Copr.")
+        description=f"Publish {TAG} on GitHub and Codeberg, with the signed RPM, "
+                    "the ZIP of the source and the signatures of the files, and build "
+                    "it on Copr.")
     parser.add_argument("--redo", action="store_true",
                         help=f"move {TAG} to HEAD if it is on another commit (here and "
                              "on the forges), and replace the files of the releases")
@@ -456,8 +472,9 @@ def main(argv=None):
                         help="(the upload to Zenodo is made always now, unless --no-zenodo: kept "
                              "for older scripts)")
     parser.add_argument("--keep-in-dist", action="store_true",
-                        help="only copy the source tarball of build/zenodo/ to dist/, in place "
-                             "of older ones (the release does it at the end)")
+                        help="only copy the ZIP of build/release/ and the source tarball of "
+                             "build/zenodo/ to dist/, in place of older ones (the release does "
+                             "it at the end)")
     parser.add_argument("-n", "--dry-run", action="store_true", help="only show the commands")
     parser.add_argument("-y", "--yes", action="store_true",
                         help="do not ask before running them")
@@ -470,9 +487,9 @@ def main(argv=None):
 
 
 def keep_in_dist(root: str = ROOT) -> int:
-    """Copies the source tarball of build/zenodo/ to dist/, deleting its older
-    versions there."""
-    # Copias, no movimientos: la publicación borra build/zenodo/ después.
+    """Copies the ZIP of build/release/ and the source tarball of
+    build/zenodo/ to dist/, deleting their older versions there."""
+    # Copias, no movimientos: la publicación borra build/ después.
     dist = os.path.join(root, "dist")
     os.makedirs(dist, exist_ok=True)
     for made, pattern in kept():

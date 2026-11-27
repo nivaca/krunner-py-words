@@ -58,13 +58,14 @@ package).  The releases are all signed with the author's key,
 fingerprint `8187 0643 CA22 1AF9 0C30 554E BE68 32CD 3599 4948`; a copy of the public key is in
 `packaging/RPM-GPG-KEY-krunner-py-words`, and `packaging/build-rpm.sh
 --sign` signs only with that key.  `packaging/build-rpm.sh` builds it from this folder,
-`tools/release.py` publishes a release (the signed RPM on both forges, and
-a Copr build), and `packaging/COPR.org` tells how; the version is that of
+`tools/release.py` publishes a release (the signed RPM and a ZIP of the
+source on both forges, and a Copr build), and `packaging/COPR.org` tells how; the version is that of
 `packaging/krunner-py-words.spec`.
 
 After 1.1.1, a release has these files:
 
     krunner-py-words-VERSION-1.fc45.noarch.rpm   the package for Fedora, signed
+    krunner-py-words-VERSION.zip                 the source, for install.py (after 1.1.2)
     FILE.asc                                     the signature of each file
     SHA256SUMS, SHA256SUMS.asc                   the checksums, and their signature
     RPM-GPG-KEY-krunner-py-words                 the key that signs them all

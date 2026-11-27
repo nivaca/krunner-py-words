@@ -11,10 +11,13 @@ El RPM para Fedora está en Copr, en `nivaca/krunner-py-words`.
 - `tools/test.py` corre las pruebas a la vez, cada archivo de pruebas en un
   proceso propio; `tools/release.py` las corre así antes de todo
   (`--no-tests` las omite).
-- Aquí solo se guarda el RPM: `tools/release.py` hace y firma `SHA256SUMS`
-  en `build/release/` (no en `dist/`), y el depósito para Zenodo en
-  `build/zenodo/`, los publica desde allí y al final borra las dos
-  carpetas; `dist/` guarda solo la copia del RPM.
+- `tools/release.py` hace y firma `SHA256SUMS` en `build/release/` (no en
+  `dist/`), y el depósito para Zenodo en `build/zenodo/`, los publica desde
+  allí y al final borra las dos carpetas. `dist/` guarda la copia del RPM,
+  el ZIP y el código fuente (.tar.gz), lo último de cada clase.
+- Una versión vuelve a tener un ZIP del código,
+  `krunner-py-words-VERSIÓN.zip` (`git archive` de HEAD), firmado y en
+  `SHA256SUMS`, para instalar con `install.py`.
 - `tools/zenodo.py`: la descripción del depósito es ahora el README entero
   de la etiqueta, en HTML. El borrador recibe además el colaborador (el
   director del proyecto), los idiomas, el copyright, el repositorio en
