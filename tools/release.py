@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Nicolas Vaughan <nicolasvaughan@proton.me>
 # This file is part of krunner-py-words. See the LICENCE.txt file for details.
 """Publica una versión de krunner-py-words en GitHub (con gh) y en
-Codeberg (con tea): la etiqueta vVERSIÓN (el Version del spec,
+Codeberg (por su API, con tools/codeberg.py): la etiqueta vVERSIÓN (el Version del spec,
 packaging/krunner-py-words.spec), firmada, con el RPM firmado y el ZIP del
 código (krunner-py-words-VERSIÓN.zip) adjuntos, cada uno con su firma
 separada (ARCHIVO.asc), SHA256SUMS y su firma, y la clave pública que las
@@ -20,7 +20,7 @@ que se publica, antes de publicar nada.
 En orden, cada paso solo si hace falta:
 
 1. comprueba que el repositorio esté en main, sin nada por confirmar, que
-   gh, tea, gpg, rpmbuild y copr-cli estén instalados y que la clave de
+   gh, gpg, rpmbuild y copr-cli estén instalados y que la clave de
    firma esté en gpg;
 2. corre las pruebas, cada archivo en un proceso propio, a la vez
    (tools/test.py; salvo con --no-tests);
@@ -31,21 +31,23 @@ En orden, cada paso solo si hace falta:
    (tools/sign_release.py: ARCHIVO.asc, build/release/SHA256SUMS y su .asc)
    y comprueba cada firma solo con la clave pública que se publica
    (packaging/RPM-GPG-KEY-krunner-py-words);
-4. pone en HEAD la etiqueta vVERSIÓN, firmada con la misma clave (git tag
+4. manda el RPM de código a Copr (copr-cli build, proyecto
+   nivaca/krunner-py-words) y espera el resultado, salvo con --no-copr.
+   Copr lo compila para cada Fedora del proyecto, corre otra vez las
+   pruebas y lo firma con su propia clave; si falla, la versión se detiene
+   aquí y nada llega a las forjas.  Cada compilación necesita una
+   versión-revisión mayor que la anterior, así que el spec debe haberse
+   subido antes (rpmdev-bumpspec, véase packaging/COPR.org);
+5. pone en HEAD la etiqueta vVERSIÓN, firmada con la misma clave (git tag
    --sign), y la comprueba (git tag --verify).  Si la etiqueta ya está en
    otro commit, se detiene, salvo que --redo la mueva;
-5. sube main y la etiqueta al remoto (origin, cuyas direcciones de subida
+6. sube main y la etiqueta al remoto (origin, cuyas direcciones de subida
    son GitHub y Codeberg; --redo sube la etiqueta con --force).  Si cada
    forja ya tiene la etiqueta se le pregunta a cada dirección de subida,
    porque el remoto puede no tener una dirección de la que bajar;
-6. en cada forja, hace la versión de la etiqueta, o conserva la que haya,
-   y le adjunta los archivos, en lugar de los que tengan el mismo nombre;
-7. manda el RPM de código a Copr (copr-cli build, proyecto
-   nivaca/krunner-py-words), salvo con --no-copr.  Copr lo compila para
-   cada Fedora del proyecto y lo firma con su propia clave; cada
-   compilación necesita una versión-revisión mayor que la anterior, así
-   que el spec debe haberse subido antes (rpmdev-bumpspec, véase
-   packaging/COPR.org).
+7. en cada forja, primero GitHub y después Codeberg, hace la versión de
+   la etiqueta, o conserva la que haya, y le adjunta los archivos, en lugar
+   de los que tengan el mismo nombre.
 
 Terminada la publicación, en dist/ quedan solo el RPM (que
 packaging/build-rpm.sh copia allí y deja también en build/rpm/), el ZIP
@@ -61,8 +63,10 @@ versión nueva son --notes, --notes-file o, si no, las que hace GitHub con
 los commits (en Codeberg, ninguna); una versión que ya está conserva sus
 notas.
 
-Los repositorios salen de las direcciones de subida del remoto; tea usa
-la sesión llamada codeberg, salvo que --tea-login diga otra.
+Los repositorios salen de las direcciones de subida del remoto.  Para la
+API de Codeberg se usa el token de CODEBERG_TOKEN o, si no, el de la sesión
+llamada codeberg en la configuración de tea (~/.config/tea/config.yml),
+salvo que --codeberg-login diga otra; el programa tea no se usa.
 
 El depósito para Zenodo se reúne en build/zenodo/ después de la etiqueta
 (tools/zenodo.py collect: el árbol de la etiqueta, firmado, con SHA256SUMS
@@ -74,14 +78,12 @@ publicarlo a mano.
 
 import argparse
 import glob
-import json
 import os
 import re
 import shlex
 import shutil
 import subprocess
 import sys
-import tempfile
 
 if sys.version_info < (3, 14):
     sys.exit("krunner-py-words needs Python 3.14 or later.")
@@ -91,9 +93,6 @@ sys.path.insert(0, ROOT)
 
 NAME = "krunner-py-words"
 BRANCH = "main"
-#  Where tea runs: outside the repository, as tea reads the remote's fetch
-#  address there (which origin may not have) even when --repo is given
-TEA_CWD = tempfile.gettempdir()
 FORGES = {"github": "github.com", "codeberg": "codeberg.org"}
 SPEC = os.path.join("packaging", f"{NAME}.spec")
 #  La clave pública que va con cada versión, y que comprueba todas sus firmas
@@ -211,7 +210,7 @@ class Release:
 
     # ---- checks --------------------------------------------------------- #
     def check(self):
-        tools = ("git", "gpg") + tuple(t for t, f in (("gh", "github"), ("tea", "codeberg"))
+        tools = ("git", "gpg") + tuple(t for t, f in (("gh", "github"),)
                                  if f in self.forges)
         tools += ("rpmbuild",) + (() if self.args.no_copr else ("copr-cli",))
         for tool in tools:
@@ -325,9 +324,9 @@ class Release:
 
     def notes(self, github: bool) -> list[str]:
         if self.args.notes_file:
-            return ["--notes-file" if github else "--note-file", self.args.notes_file]
+            return ["--notes-file", self.args.notes_file]
         if self.args.notes:
-            return ["--notes" if github else "--note", self.args.notes]
+            return ["--notes", self.args.notes]
         return ["--generate-notes"] if github else []
 
     def github(self, repo: str):
@@ -343,51 +342,37 @@ class Release:
                       "--repo", repo)
 
     def codeberg(self, repo: str):
-        where = ["--repo", repo, "--login", self.args.tea_login]
-        files = [os.path.join(ROOT, f) for f in self.files]   # (tea runs elsewhere)
-        releases = self.tea_json("releases", "ls", "--limit", "50", *where)
-        exists = any(TAG in (r.get("tagname"), r.get("tag")) for r in releases)
+        """The release on Codeberg, by its API (tools/codeberg.py, not tea): made
+        if it is not there, else its files replaced (those of the same name are
+        deleted first)."""
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import codeberg
+
+        codeberg.LOGIN = self.args.codeberg_login
+        #  Se mira ya (solo se lee) si el repositorio y la versión existen
+        try:
+            codeberg.call("GET", f"/repos/{repo}")
+            exists = codeberg.release(repo, TAG) is not None
+        except codeberg.CodebergError as e:
+            if ": 404 " in str(e):
+                sys.exit(f"release.py: Codeberg has no repository {repo}, or the login "
+                         f"{self.args.codeberg_login!r} cannot see it (make it on "
+                         "codeberg.org first, or use --only github)")
+            sys.exit(f"release.py: Codeberg: {e}")
+        tool = [sys.executable, os.path.join("tools", "codeberg.py"), "--repo", repo,
+                "--login", self.args.codeberg_login]
         if exists:
-            names = {a.get("name") for a in self.tea_json("releases", "assets", "ls",
-                                                          TAG, *where)}
-            old = [os.path.basename(f) for f in self.files if os.path.basename(f) in names]
-            if old:
-                self.plan("Codeberg: remove the files of the same name (tea cannot "
-                          "replace them)", "tea", "releases", "assets", "delete", TAG,
-                          *old, "--confirm", *where, cwd=TEA_CWD)
-            self.plan("Codeberg: attach the files to the release", "tea", "releases",
-                      "assets", "create", TAG, *files, *where, cwd=TEA_CWD)
+            self.plan("Codeberg: attach the files to the release (replacing those of the "
+                      "same name)", *tool, "upload", TAG, *self.files)
         else:
-            assets = [a for f in files for a in ("--asset", f)]
-            self.plan("Codeberg: make the release", "tea", "releases", "create",
-                      "--tag", TAG, "--title", TAG, *self.notes(False), *assets, *where,
-                      cwd=TEA_CWD)
+            self.plan("Codeberg: make the release", *tool, "create", TAG, "--title", TAG,
+                      *self.notes(False), *self.files)
 
     def copr(self):
         if self.args.no_build and not os.path.isfile(os.path.join(ROOT, srpm())):
             sys.exit(f"release.py: there is no {srpm()} (leave out --no-build to make it)")
         self.plan(f"Copr: build the RPM (project {COPR_PROJECT})", "copr-cli", "build",
                   COPR_PROJECT, srpm())
-
-    def tea_json(self, *command) -> list[dict]:
-        """The rows tea gives in JSON, with its keys made plain ("tag-_name" is
-        tagname)."""
-        result = subprocess.run(["tea", *command, "--output", "json"], cwd=TEA_CWD,
-                                capture_output=True, text=True)
-        if result.returncode != 0:
-            error = (result.stderr or result.stdout).strip()
-            if "couldn't be found" in error or "404" in error:
-                repo = command[command.index("--repo") + 1]
-                sys.exit(f"release.py: Codeberg has no repository {repo}, or the tea "
-                         f"login {self.args.tea_login!r} cannot see it (make it on "
-                         "codeberg.org first, or use --only github)")
-            sys.exit(f"release.py: tea {shlex.join(command)}: {error}")
-        out = result.stdout.strip()
-        try:
-            rows = json.loads(out or "[]")
-        except ValueError:
-            sys.exit(f"release.py: tea {' '.join(command)}: not JSON: {out[:200]}")
-        return [{re.sub("[^a-z]", "", k.lower()): v for k, v in r.items()} for r in rows]
 
     # ---- all ------------------------------------------------------------ #
     def zenodo_collect(self):
@@ -418,12 +403,13 @@ class Release:
         self.tests()
         self.build()
         self.sign()
+        #  Copr va primero: si su compilación falla, nada llega a las forjas
+        if not args.no_copr:
+            self.copr()
         self.tag(repos)
         self.zenodo_collect()
         for forge in self.forges:
             getattr(self, forge)(repos[forge][0])
-        if not args.no_copr:
-            self.copr()
         self.zenodo_upload()
         self.clean_up()
         self.run_plan()
@@ -461,8 +447,9 @@ def main(argv=None):
                         help="publish on one forge only")
     parser.add_argument("--remote", default="origin",
                         help="the remote to push to (default: origin)")
-    parser.add_argument("--tea-login", default="codeberg",
-                        help="the login of tea for Codeberg (default: codeberg)")
+    parser.add_argument("--codeberg-login", "--tea-login", default="codeberg",
+                        help="the login in tea's configuration whose token is used for "
+                             "Codeberg's API (default: codeberg)")
     parser.add_argument("--no-zenodo", action="store_true",
                         help="don't upload build/zenodo/ to Zenodo (by default it is uploaded and "
                              "published, with the token in $ZENODO_TOKEN or the keyring)")
