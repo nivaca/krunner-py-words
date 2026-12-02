@@ -51,7 +51,7 @@ It installs the runner for every user, in `/usr/share/krunner-py-words`,
 with the same three files as `install.py` below, in `/usr/share`; it uses
 py-words in `/usr/share/py-words`.  If you used `install.py` before, run
 `python3 uninstall.py` first, so that your own files do not hide the
-package's.  The releases on GitHub and Codeberg also have the RPM, signed,
+package's.  The releases on GitHub also have the RPM, signed,
 and its public key (`sudo rpm --import RPM-GPG-KEY-krunner-py-words`, then
 `sudo dnf install ./krunner-py-words-*.noarch.rpm`; it needs the py-words
 package).  The releases are all signed with the author's key,
@@ -59,7 +59,7 @@ fingerprint `8187 0643 CA22 1AF9 0C30 554E BE68 32CD 3599 4948`; a copy of the p
 `packaging/RPM-GPG-KEY-krunner-py-words`, and `packaging/build-rpm.sh
 --sign` signs only with that key.  `packaging/build-rpm.sh` builds it from this folder,
 `tools/release.py` publishes a release (a Copr build first, then the signed RPM and a ZIP of the
-source on GitHub and Codeberg), and `packaging/COPR.org` tells how; the version is that of
+source on GitHub), and `packaging/COPR.org` tells how; the version is that of
 `packaging/krunner-py-words.spec`.
 
 After 1.1.1, a release has these files:

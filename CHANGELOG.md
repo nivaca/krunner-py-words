@@ -2,12 +2,13 @@
 
 All notable changes to krunner-py-words. The releases, with their zip
 files and signed RPMs, are on
-[GitHub](https://github.com/nivaca/krunner-py-words/releases); the code
-is also on [Codeberg](https://codeberg.org/nivaca/krunner-py-words). The
-RPM for Fedora is on Copr, in `nivaca/krunner-py-words`.
+[GitHub](https://github.com/nivaca/krunner-py-words/releases). The RPM
+for Fedora is on Copr, in `nivaca/krunner-py-words`.
 
 ## Unreleased
 
+- Releases are published on GitHub only; the Codeberg repository is no
+  longer kept up to date.
 - `tools/test.py` runs the tests at once, each test file in a process of
   its own; `tools/release.py` runs them so before anything else
   (`--no-tests` leaves them out).
