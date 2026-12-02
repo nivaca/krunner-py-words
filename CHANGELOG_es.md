@@ -4,10 +4,12 @@ Los cambios notables de krunner-py-words. Las versiones publicadas, con
 sus archivos zip y sus RPM firmados, están en
 [GitHub](https://github.com/nivaca/krunner-py-words/releases). El RPM para Fedora está en Copr, en `nivaca/krunner-py-words`.
 
-## Sin publicar
+## 1.1.3 — 2026-12-01
 
 - Las versiones se publican solo en GitHub; el repositorio de Codeberg ya
   no se mantiene al día.
+- `tools/release.py` manda primero el RPM fuente a Copr y espera la
+  construcción: si falla, no se pone la etiqueta ni se publica nada.
 - `tools/test.py` corre las pruebas a la vez, cada archivo de pruebas en un
   proceso propio; `tools/release.py` las corre así antes de todo
   (`--no-tests` las omite).

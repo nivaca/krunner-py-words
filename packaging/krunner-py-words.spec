@@ -13,7 +13,7 @@
 %global py_words_dir %{_datadir}/py-words
 
 Name:           krunner-py-words
-Version:        1.1.2
+Version:        1.1.3
 Release:        1%{?dist}
 Summary:        py-words, the Latin dictionary, in KRunner
 
@@ -104,6 +104,10 @@ cd -
 %{_datadir}/applications/krunner-py-words-settings.desktop
 
 %changelog
+* Wed Dec 02 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.1.3-1
+- Releases on GitHub only, with Copr first; each release published on Zenodo;
+  a signed ZIP of the source again
+
 * Sun Nov 22 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.1.2-1
 - Every release signed: the RPM with its detached signature (.asc),
   SHA256SUMS and its signature, the public key, and the tag

@@ -5,10 +5,12 @@ files and signed RPMs, are on
 [GitHub](https://github.com/nivaca/krunner-py-words/releases). The RPM
 for Fedora is on Copr, in `nivaca/krunner-py-words`.
 
-## Unreleased
+## 1.1.3 — 2026-12-01
 
 - Releases are published on GitHub only; the Codeberg repository is no
   longer kept up to date.
+- `tools/release.py` sends the source RPM to Copr first and waits for the
+  build: if it fails, nothing is tagged or published.
 - `tools/test.py` runs the tests at once, each test file in a process of
   its own; `tools/release.py` runs them so before anything else
   (`--no-tests` leaves them out).
