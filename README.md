@@ -83,6 +83,11 @@ The RPM carries its signature inside too: after `sudo rpm --import
 RPM-GPG-KEY-krunner-py-words`, `rpm -K` checks it.  The tag can be checked
 in a clone with `git tag -v vVERSION`.
 
+Every release since 1.1.3 is also kept on Zenodo, with the source and the
+same signed files:
+[10.5281/zenodo.24737576](https://doi.org/10.5281/zenodo.24737576) (this
+DOI always leads to the newest version).
+
 From a checkout instead, it needs py-words (by default in the folder `py-words` next to this one),
 Python 3.14 or later, and the D-Bus bindings of Python, which Fedora KDE usually has already:
 
@@ -133,5 +138,7 @@ krunner_py_words.py`: its errors are written to the terminal.
 Licence
 -------
 
-GNU General Public License, version 3 or later (see LICENCE.txt), as
-py-words.  © 2026 Nicolas Vaughan.
+GNU General Public License, version 3 or later (see LICENSE), as
+py-words.  © 2026 Nicolas Vaughan.  The free software it uses, with its
+authors and licences, is listed in
+[docs/THIRD-PARTY.md](docs/THIRD-PARTY.md).

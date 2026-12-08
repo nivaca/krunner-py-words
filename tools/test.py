@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Nicolas Vaughan <nicolasvaughan@proton.me>
-# This file is part of krunner-py-words. See the LICENCE.txt file for details.
+# This file is part of krunner-py-words. See the LICENSE file for details.
 """Corre a la vez las pruebas de krunner-py-words:
 python3 tools/test.py [-j N] [-v] [NOMBRE ...]
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Nicolas Vaughan <nicolasvaughan@proton.me>
-# This file is part of krunner-py-words. See the LICENCE.txt file for details.
+# This file is part of krunner-py-words. See the LICENSE file for details.
 """Publica una versión de krunner-py-words en GitHub (con gh): la etiqueta
 vVERSIÓN (el Version del spec, packaging/krunner-py-words.spec), firmada, con el RPM firmado y el ZIP del
 código (krunner-py-words-VERSIÓN.zip) adjuntos, cada uno con su firma

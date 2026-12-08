@@ -5,6 +5,13 @@ files and signed RPMs, are on
 [GitHub](https://github.com/nivaca/krunner-py-words/releases). The RPM
 for Fedora is on Copr, in `nivaca/krunner-py-words`.
 
+## Unreleased
+
+- The licence is in `LICENSE` (it was `LICENCE.txt`).
+- `docs/THIRD-PARTY.md` and `docs/TERCEROS_es.md` list the free software
+  the runner uses, with its authors and licences.
+- The README gives the DOI of the releases on Zenodo.
+
 ## 1.1.3 — 2026-12-01
 
 - Releases are published on GitHub only; the Codeberg repository is no
