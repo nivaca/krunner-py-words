@@ -10,6 +10,8 @@ for Fedora is on Copr, in `nivaca/krunner-py-words`.
 - The licence is in `LICENSE` (it was `LICENCE.txt`).
 - `docs/THIRD-PARTY.md` and `docs/TERCEROS_es.md` list the free software
   the runner uses, with its authors and licences.
+- `docs/DESCRIPTION.md` tells how the runner was made, and
+  `docs/DESCRIPCIÓN_es.md` describes it, in Spanish.
 - The README gives the DOI of the releases on Zenodo.
 
 ## 1.1.3 — 2026-12-01

@@ -9,6 +9,8 @@ sus archivos zip y sus RPM firmados, están en
 - La licencia está en `LICENSE` (era `LICENCE.txt`).
 - `docs/THIRD-PARTY.md` y `docs/TERCEROS_es.md` listan el software libre
   que usa el runner, con sus autores y licencias.
+- `docs/DESCRIPTION.md` cuenta cómo se hizo el runner, y
+  `docs/DESCRIPCIÓN_es.md` lo describe, en español.
 - El README da el DOI de las versiones en Zenodo.
 
 ## 1.1.3 — 2026-12-01
