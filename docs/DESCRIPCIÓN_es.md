@@ -1,4 +1,4 @@
-# krunner-py-words 1.1.3: descripción
+# krunner-py-words 1.1.4: descripción
 
 ## Análisis
 

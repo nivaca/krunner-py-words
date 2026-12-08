@@ -106,7 +106,10 @@ The tests now run all at once, each file in a process of its own
 tarball, while the rest of a release is made in `build/` and deleted once
 published.  On 8 December the licence moved to `LICENSE`, without a
 heading that had come from py-words and spoke of WORDS and its data, which
-are not in the runner; and the free software it uses got its list.
+are not in the runner; and the free software it uses got its list.  The
+version 1.1.4 published these the same day, with the description
+documents, and with tags that carry the address of the signing key as the
+tagger's, so that GitHub can show them as verified.
 
 Testing
 -------
