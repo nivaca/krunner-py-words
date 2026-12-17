@@ -4,6 +4,15 @@ Los cambios notables de krunner-py-words. Las versiones publicadas, con
 sus archivos zip y sus RPM firmados, están en
 [GitHub](https://github.com/nivaca/krunner-py-words/releases). El RPM para Fedora está en Copr, en `nivaca/krunner-py-words`.
 
+## Sin publicar
+
+- El depósito de Zenodo lleva el código de la etiqueta en un `.zip`
+  (`krunner-py-words-VERSIÓN-source.zip`, hecho con `git archive`), con su
+  firma, un `SHA256SUMS` firmado y la clave pública; antes era un `.tar.gz`.
+  `dist/` ya no guarda una copia: el ZIP de la versión, que se guarda allí,
+  tiene los mismos archivos. `tools/zenodo.py` sigue aceptando un depósito
+  con `.tar.gz`, como los borradores de antes.
+
 ## 1.1.4 — 2026-12-08
 
 - El guion de publicación (`tools/release.py`) pone la etiqueta con

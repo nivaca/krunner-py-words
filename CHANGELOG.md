@@ -5,6 +5,15 @@ files and signed RPMs, are on
 [GitHub](https://github.com/nivaca/krunner-py-words/releases). The RPM
 for Fedora is on Copr, in `nivaca/krunner-py-words`.
 
+## Unreleased
+
+- The Zenodo deposit holds the source of the tag as a `.zip`
+  (`krunner-py-words-VERSION-source.zip`, made by `git archive`), with its
+  signature, a signed `SHA256SUMS` and the public key; before, it was a
+  `.tar.gz`. `dist/` no longer keeps a copy of it: the ZIP of the release,
+  kept there, has the same files. `tools/zenodo.py` still takes a deposit
+  with a `.tar.gz`, as older drafts have.
+
 ## 1.1.4 — 2026-12-08
 
 - The release script (`tools/release.py`) makes the tag with
